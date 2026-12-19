@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Study Room">
+<meta name="theme-color" content="#faf8f3">
+<title>Study Room</title>
+<style>
+:root{
+  --bg:#faf8f3;--card:#fff;--ink:#1d1f24;--mute:#6b7280;--line:#e7e3da;
+  --good:#16a34a;--goodbg:#e8f7ee;--bad:#dc2626;--badbg:#fdecec;--acc:#4f46e5;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#121418;--card:#1b1e24;--ink:#eceef2;--mute:#9aa1ad;--line:#2a2e36;
+    --goodbg:#12301f;--badbg:#3a1618;--shadow:0 1px 2px rgba(0,0,0,.4)}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font:17px/1.5 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:640px;margin:0 auto;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 28px);display:flex;flex-direction:column}
+h1{font-size:28px;line-height:1.15;margin:0 0 4px;letter-spacing:-.02em}
+h2{font-size:21px;margin:0 0 8px;letter-spacing:-.01em}
+p{margin:0 0 12px}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+button{font:inherit;color:inherit;cursor:pointer}
+.row{display:flex;gap:10px;align-items:center}
+.spread{justify-content:space-between}
+.stats{display:flex;gap:8px;margin:14px 0 22px;flex-wrap:wrap}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:600;font-size:15px;box-shadow:var(--shadow)}
+.course{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow);transition:transform .12s}
+.course:active{transform:scale(.985)}
+.emoji{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:28px;flex:none}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:10px}
+.bar>i{display:block;height:100%;border-radius:99px;background:var(--c,var(--acc));transition:width .35s ease}
+.lesson{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;border:2px solid var(--line);flex:none}
+.dot.done{background:var(--c);border-color:var(--c);color:#fff}
+.back{background:none;border:0;padding:6px 0;color:var(--mute);font-size:16px;align-self:flex-start;margin-bottom:6px}
+.top{display:flex;gap:12px;align-items:center;margin-bottom:18px}
+.x{background:none;border:0;font-size:22px;color:var(--mute);padding:4px 8px;margin-left:-8px}
+.top .bar{flex:1;margin:0;height:10px}
+.stage{flex:1;display:flex;flex-direction:column}
+.q{font-size:21px;font-weight:650;line-height:1.3;margin-bottom:16px}
+.body{font-size:18px}
+.body b{font-weight:700}
+.body code{background:var(--line);padding:1px 6px;border-radius:6px;font-size:.92em}
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;font-size:18px}
+.opt.sel{border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--card))}
+.opt.ok{border-color:var(--good);background:var(--goodbg)}
+.opt.no{border-color:var(--bad);background:var(--badbg)}
+input.ans{width:100%;font:inherit;font-size:24px;font-weight:650;text-align:center;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);outline:none}
+input.ans:focus{border-color:var(--c)}
+.foot{position:sticky;bottom:0;margin:20px -18px -28px;padding:14px 18px calc(env(safe-area-inset-bottom) + 18px);background:var(--bg)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-size:18px;font-weight:700;color:#fff;background:var(--c,var(--acc));box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.btn:disabled{opacity:.35;box-shadow:none}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.fb{border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.fb.ok{background:var(--goodbg);color:var(--good)}
+.fb.no{background:var(--badbg);color:var(--bad)}
+.fb b{display:block;font-size:19px;margin-bottom:2px}
+.fb span{color:var(--ink);font-size:16px}
+.widget{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:16px 0;box-shadow:var(--shadow)}
+.bits{display:flex;gap:8px;justify-content:center}
+.bit{flex:1;max-width:76px;text-align:center}
+.bit button{width:100%;aspect-ratio:1;border-radius:16px;border:2px solid var(--line);background:var(--bg);font-size:28px;font-weight:800;color:var(--mute)}
+.bit button.on{background:var(--c);border-color:var(--c);color:#fff}
+.bit small{display:block;margin-top:4px;color:var(--mute);font-weight:600}
+.big{font-size:44px;font-weight:800;text-align:center;margin-top:12px;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid button,.pill{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 6px;font-size:15px;font-weight:600}
+.grid button.on{background:var(--c);color:#fff;border-color:var(--c)}
+.readout{margin-top:12px;text-align:center;font-weight:650}
+.center{text-align:center}
+.celebrate{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.celebrate .em{font-size:84px;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+.tiles{display:flex;gap:10px;margin:18px 0 8px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 18px;min-width:110px}
+.tile b{display:block;font-size:26px}
+details{margin-top:26px}
+summary{cursor:pointer;color:var(--mute)}
+textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,Menlo,monospace;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px}
+svg text{fill:var(--mute);font-size:10px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* =========================================================================
+   STUDY ROOM — a private, Brilliant-style learning app. One file, no server.
+   ADD YOUR OWN COURSES in the COURSES array below. Step types:
+     read   {t:'read', title, body(html), widget:{name:'bits'|'coins'|'interval', ...}}
+     choice {t:'choice', q, opts:[...], a:<index of right option>, why}
+     num    {t:'num', q, a:<number>, tol:<allowed error>, hint, why}   (accepts 6/36, 50%)
+     text   {t:'text', q, a:['accepted','answers'], hint, why}
+   ========================================================================= */
+const NAME = 'William';
+
+const COURSES = [
+{ id:'binary', title:'How Computers Count', emoji:'💡', color:'#f59e0b',
+  blurb:'Binary numbers, from switches to arithmetic.',
+  lessons:[
+  { id:'bin1', title:'Counting with two digits', steps:[
+    {t:'read', title:'Two digits are enough',
+     body:`You count in tens because you have ten fingers. A computer has <b>switches</b>: on or off. So it counts with only two digits, <code>0</code> and <code>1</code>. Each switch is a <b>bit</b>.<br><br>Every spot is worth <b>double</b> the one on its right: 1, 2, 4, 8… Tap the bits and watch the total.`,
+     widget:{name:'bits', n:4}},
+    {t:'num', q:'Turn on the 8 and the 2. What number do you get?', a:10, why:'8 + 2 = 10. Only the lit spots count.'},
+    {t:'num', q:'What is 1011 in everyday (decimal) numbers?', a:11, hint:'Which spots are lit? 8, 2 and 1.', why:'8 + 2 + 1 = 11.'},
+    {t:'choice', q:'Which is bigger?', opts:['0111','1000','They are equal'], a:1,
+     why:'0111 is 4+2+1 = 7, but 1000 is 8. One bit in a bigger spot beats every smaller spot combined.'},
+    {t:'text', q:'Write 13 in binary, using four bits.', a:['1101'], hint:'13 = 8 + 4 + 1. Which spots are lit?', why:'8 + 4 + 1 = 13, so 1101.'}
+  ]},
+  { id:'bin2', title:'Adding in binary', steps:[
+    {t:'read', title:'Carry sooner',
+     body:`In decimal you carry when you pass <b>9</b>. In binary you carry when you pass <b>1</b>. So 1 + 1 doesn't make 2, it makes <code>10</code>: "one two, zero ones".`},
+    {t:'choice', q:'What is 1 + 1 in binary?', opts:['2','10','11'], a:1, why:'Two is one "two" and zero "ones": 10.'},
+    {t:'text', q:'11 + 1 = ?  (binary)', a:['100'], hint:'3 + 1 = 4. What is 4 in binary?', why:'Carry twice: 11 + 1 = 100.'},
+    {t:'text', q:'101 + 11 = ?  (binary)', a:['1000'], hint:'That is 5 + 3.', why:'5 + 3 = 8, which is 1000.'},
+    {t:'num', q:'A phone stores a number in 8 bits. What is the biggest number it can hold?', a:255, hint:'All eight bits lit: 128+64+32+16+8+4+2+1.', why:'All eight lit = 255, one less than 256 (which is 2⁸).'}
+  ]}
+]},
+{ id:'prob', title:'Chance & Counting', emoji:'🎲', color:'#0ea5e9',
+  blurb:'What probability really means, with real simulations.',
+  lessons:[
+  { id:'prob1', title:'What chance means', steps:[
+    {t:'read', title:'Flip, flip, flip',
+     body:`Flip a few coins. With 10 flips, anything can happen. With thousands, the share of heads settles near ½. That settling down is what <b>probability</b> measures.`,
+     widget:{name:'coins'}},
+    {t:'choice', q:'You flip 5 heads in a row. What is the chance of heads on the next flip?', opts:['Lower, tails is "due"','Higher, heads is "hot"','Still 50%'], a:2,
+     why:'A coin has no memory. Every flip is a fresh 50/50.'},
+    {t:'num', q:'A fair die has six faces. Chance of rolling an even number, as a percent?', a:50, why:'3 even faces (2, 4, 6) out of 6 = 50%.'},
+    {t:'num', q:'Chance of rolling a 5 or a 6, as a percent? (one decimal)', a:33.3, tol:0.1, hint:'2 faces out of 6.', why:'2/6 = 33.3%.'}
+  ]},
+  { id:'prob2', title:'Counting outcomes', steps:[
+    {t:'read', title:'Ways ÷ total',
+     body:`To find a probability, count the ways something can happen and divide by <b>all equally likely outcomes</b>.<br><br>Two dice: each has 6 faces, so there are 6 × 6 outcomes.`},
+    {t:'num', q:'How many outcomes are there with two dice?', a:36, why:'6 × 6 = 36.'},
+    {t:'num', q:'How many of those add up to 7?', a:6, hint:'(1,6), (2,5), (3,4)… and the flips of those.', why:'(1,6) (2,5) (3,4) (4,3) (5,2) (6,1) = 6 ways.'},
+    {t:'num', q:'So the chance of rolling a 7, as a percent? (one decimal)', a:16.7, tol:0.1, hint:'6 ÷ 36.', why:'6/36 = 16.7%.'},
+    {t:'choice', q:'Which total is the most likely with two dice?', opts:['2','7','12'], a:1, why:'7 has 6 ways. 2 and 12 each have just 1.'}
+  ]}
+]},
+{ id:'music', title:'Sound & Intervals', emoji:'🎻', color:'#a855f7',
+  blurb:'Semitones, ratios, and why fifths ring true. Headphones on.',
+  lessons:[
+  { id:'mus1', title:'Measuring the gap', steps:[
+    {t:'read', title:'Intervals',
+     body:`An <b>interval</b> is the distance between two notes. We measure it in <b>semitones</b>, the smallest step on a piano (one key to the very next, black or white).<br><br>Tap an interval to hear it from C.`,
+     widget:{name:'interval', root:261.63, rootName:'C4'}},
+    {t:'num', q:'How many semitones are in an octave?', a:12, why:'12 semitones, then the pattern of note names starts over.'},
+    {t:'num', q:'How many semitones are in a perfect fifth (C up to G)?', a:7, hint:'Count C, C♯, D, D♯, E, F, F♯, G — steps, not names.', why:'C→G is 7 semitones.'},
+    {t:'choice', q:'A major third (C up to E) is how many semitones?', opts:['3','4','5'], a:1, why:'C→E is 4. A <i>minor</i> third is 3.'}
+  ]},
+  { id:'mus2', title:'Frequency & the fifth', steps:[
+    {t:'read', title:'Notes are speeds',
+     body:`Every note is a vibration. A4 vibrates <b>440 times per second</b> (440 Hz). Go up an octave and the frequency <b>doubles</b>. A perfect fifth is a <b>3 : 2</b> ratio, which is why it sounds so pure.<br><br>Your violin's strings G–D–A–E are each tuned a fifth apart.`,
+     widget:{name:'interval', root:440, rootName:'A4'}},
+    {t:'num', q:'Frequency of A5, one octave above A4, in Hz?', a:880, why:'Octave up = ×2.'},
+    {t:'num', q:'A just-tuned fifth above A4 is E5. Its frequency in Hz?', a:660, tol:0.5, hint:'440 × 3/2.', why:'440 × 3/2 = 660 Hz.'},
+    {t:'num', q:'And A3, one octave below A4, in Hz?', a:220, why:'Octave down = ÷2.'},
+    {t:'choice', q:'Which pair of violin strings is a fifth apart?', opts:['G and D','G and A','D and E'], a:0, why:'G–D–A–E: each neighbour is a fifth. G and A are only a step apart.'}
+  ]}
+]}
+];
+
+/* ---------- tiny helpers ---------- */
+const app = document.getElementById('app');
+const h = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const k in attrs) {
+    if (k === 'class') e.className = attrs[k];
+    else if (k === 'html') e.innerHTML = attrs[k];
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), attrs[k]);
+    else if (k === 'style') e.style.cssText = attrs[k];
+    else e.setAttribute(k, attrs[k]);
+  }
+  kids.flat().forEach(c => { if (c != null && c !== false) e.append(c); });
+  return e;
+};
+const mount = (...nodes) => { app.replaceChildren(...nodes); window.scrollTo(0, 0); };
+
+/* ---------- progress (localStorage, with in-memory fallback) ---------- */
+const KEY = 'studyroom.v1';
+let mem = null;
+const fresh = () => ({ done:{}, xp:0, streak:{ n:0, last:'' } });
+function load() {
+  try { const r = localStorage.getItem(KEY); if (r) return Object.assign(fresh(), JSON.parse(r)); } catch (e) {}
+  return mem || fresh();
+}
+let S = load();
+function save() { mem = S; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+const dayStr = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+function streakNow() {
+  const t = new Date(), y = new Date(); y.setDate(t.getDate() - 1);
+  return (S.streak.last === dayStr(t) || S.streak.last === dayStr(y)) ? S.streak.n : 0;
+}
+function bumpStreak() {
+  const t = new Date(), y = new Date(); y.setDate(t.getDate() - 1);
+  if (S.streak.last === dayStr(t)) return;
+  S.streak.n = S.streak.last === dayStr(y) ? S.streak.n + 1 : 1;
+  S.streak.last = dayStr(t);
+}
+const courseDone = c => c.lessons.filter(l => S.done[l.id]).length;
+
+/* ---------- audio ---------- */
+let AC;
+function ac() { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; }
+function tone(f, t0, d, v = .16) {
+  const a = ac(), o = a.createOscillator(), g = a.createGain(), lp = a.createBiquadFilter();
+  o.type = 'sawtooth'; lp.type = 'lowpass'; lp.frequency.value = 2400; o.frequency.value = f;
+  const t = a.currentTime + t0;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + .05);
+  g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(lp); lp.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + .05);
+}
+
+/* ---------- widgets ---------- */
+const WIDGETS = {
+  bits(box, o) {
+    const n = o.n || 4, on = Array(n).fill(false);
+    const total = h('div', { class:'big' }, '0');
+    const row = h('div', { class:'bits' });
+    const upd = () => { total.textContent = on.reduce((s, v, i) => s + (v ? 2 ** (n - 1 - i) : 0), 0); };
+    on.forEach((_, i) => {
+      const b = h('button', { onclick: () => { on[i] = !on[i]; b.classList.toggle('on', on[i]); b.textContent = on[i] ? '1' : '0'; upd(); } }, '0');
+      row.append(h('div', { class:'bit' }, b, h('small', {}, String(2 ** (n - 1 - i)))));
+    });
+    box.append(row, total);
+  },
+  coins(box) {
+    let flips = 0, heads = 0, hist = [];
+    const read = h('div', { class:'readout' }, 'Flip some coins');
+    const svg = h('div', { style:'margin-top:10px' });
+    const draw = () => {
+      const W = 300, H = 90, pts = hist.length > 1 ? hist : [0.5, 0.5];
+      const step = W / (pts.length - 1);
+      const path = pts.map((p, i) => (i * step).toFixed(1) + ',' + (H - p * H).toFixed(1)).join(' ');
+      svg.innerHTML = `<svg viewBox="0 0 ${W} ${H + 14}" width="100%"><line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" stroke="currentColor" opacity=".25" stroke-dasharray="4 4"/><polyline fill="none" stroke="var(--c)" stroke-width="2.5" points="${path}"/><text x="2" y="${H + 11}">share of heads over time (dashed = 50%)</text></svg>`;
+    };
+    const go = k => () => {
+      for (let i = 0; i < k; i++) { flips++; if (Math.random() < .5) heads++; if (flips <= 200 || flips % 10 === 0) hist.push(heads / flips); }
+      read.textContent = `${heads} heads of ${flips} flips = ${(100 * heads / flips).toFixed(1)}%`; draw();
+    };
+    const reset = () => { flips = heads = 0; hist = []; read.textContent = 'Flip some coins'; svg.innerHTML = ''; };
+    box.append(
+      h('div', { class:'grid' }, h('button', { onclick: go(10) }, 'Flip 10'), h('button', { onclick: go(100) }, 'Flip 100'), h('button', { onclick: go(1000) }, 'Flip 1000')),
+      read, svg, h('div', { class:'center', style:'margin-top:8px' }, h('button', { class:'pill', onclick: reset }, 'Reset'))
+    );
+  },
+  interval(box, o) {
+    const names = ['Unison','Minor 2nd','Major 2nd','Minor 3rd','Major 3rd','Perfect 4th','Tritone','Perfect 5th','Minor 6th','Major 6th','Minor 7th','Major 7th','Octave'];
+    const just = { 0:'1:1', 3:'6:5', 4:'5:4', 5:'4:3', 7:'3:2', 8:'8:5', 9:'5:3', 12:'2:1' };
+    const read = h('div', { class:'readout' }, `Tap an interval — it plays from ${o.rootName}`);
+    const g = h('div', { class:'grid' });
+    names.forEach((nm, s) => {
+      const b = h('button', { onclick: () => {
+        g.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on');
+        const f = o.root * 2 ** (s / 12);
+        tone(o.root, 0, 1.1); tone(f, 0, 1.1); tone(o.root, 1.2, 1.1); tone(f, 1.2, 1.1, .0001);
+        read.innerHTML = `<b>${nm}</b> · ${s} semitone${s === 1 ? '' : 's'}<br><span class="mute small">${o.rootName} ${o.root.toFixed(o.root < 300 ? 1 : 0)} Hz → ${f.toFixed(1)} Hz · ratio ${(f / o.root).toFixed(3)}${just[s] ? ' ≈ ' + just[s] : ''}</span>`;
+      } }, nm);
+      g.append(b);
+    });
+    box.append(g, read);
+  }
+};
+
+/* ---------- views ---------- */
+function greet() { const hr = new Date().getHours(); return hr < 5 ? 'Up late' : hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening'; }
+
+function home() {
+  const stats = h('div', { class:'stats' },
+    h('div', { class:'chip' }, '🔥 ' + streakNow() + '-day streak'),
+    h('div', { class:'chip' }, '⚡ ' + S.xp + ' XP'));
+  const cards = COURSES.map(c => {
+    const d = courseDone(c);
+    return h('button', { class:'course', onclick: () => courseView(c) },
+      h('div', { class:'row' },
+        h('div', { class:'emoji', style:`background:color-mix(in srgb,${c.color} 18%,transparent)` }, c.emoji),
+        h('div', {}, h('b', {}, c.title), h('div', { class:'mute small' }, c.blurb))),
+      h('div', { class:'bar', style:`--c:${c.color}` }, h('i', { style:`width:${100 * d / c.lessons.length}%` })),
+      h('div', { class:'mute small', style:'margin-top:6px' }, `${d} of ${c.lessons.length} lessons`));
+  });
+  const ta = h('textarea', { readonly:'readonly', placeholder:'Progress code appears here' });
+  const settings = h('details', {}, h('summary', {}, 'Sync or back up progress'),
+    h('p', { class:'mute small', style:'margin-top:10px' }, 'Progress lives in this browser only. To move it between your phone and computer, copy the code here and paste it into the other device.'),
+    ta,
+    h('div', { class:'row', style:'margin-top:8px;flex-wrap:wrap' },
+      h('button', { class:'pill', onclick: () => { ta.removeAttribute('readonly'); ta.value = btoa(JSON.stringify(S)); ta.select(); try { navigator.clipboard.writeText(ta.value); } catch (e) {} } }, 'Show & copy code'),
+      h('button', { class:'pill', onclick: () => {
+        try { const o = JSON.parse(atob(ta.value.trim())); if (!o || typeof o.done !== 'object') throw 0; S = Object.assign(fresh(), o); save(); home(); }
+        catch (e) { alert('That code did not look right.'); } } }, 'Import pasted code'),
+      h('button', { class:'pill', onclick: () => { if (confirm('Erase all progress on this device?')) { S = fresh(); save(); home(); } } }, 'Reset')));
+  mount(h('h1', {}, `${greet()}, ${NAME}`), h('div', { class:'mute' }, 'What do you want to figure out today?'), stats, ...cards, settings);
+}
+
+function courseView(c) {
+  const next = c.lessons.find(l => !S.done[l.id]);
+  mount(
+    h('button', { class:'back', onclick: home }, '‹ All courses'),
+    h('div', { class:'row', style:'margin-bottom:18px' },
+      h('div', { class:'emoji', style:`background:color-mix(in srgb,${c.color} 18%,transparent)` }, c.emoji),
+      h('div', {}, h('h1', { style:'font-size:24px' }, c.title), h('div', { class:'mute small' }, c.blurb))),
+    ...c.lessons.map((l, i) => h('button', { class:'lesson', style:`--c:${c.color}`, onclick: () => runLesson(c, l) },
+      h('div', { class:'dot' + (S.done[l.id] ? ' done' : '') }, S.done[l.id] ? '✓' : String(i + 1)),
+      h('div', { style:'flex:1' }, h('b', {}, l.title), h('div', { class:'mute small' }, l.steps.length + ' steps' + (l === next ? ' · up next' : ''))),
+      h('span', { class:'mute' }, '›'))));
+}
+
+function runLesson(c, lesson) {
+  const steps = lesson.steps;
+  let i = 0, perfect = 0, gained = 0;
+  const color = c.color;
+
+  function finish() {
+    const first = !S.done[lesson.id];
+    const bonus = first ? 20 : 5;
+    gained += bonus; S.xp += gained; S.done[lesson.id] = true; bumpStreak(); save();
+    mount(h('div', { class:'celebrate', style:`--c:${color}` },
+      h('div', { class:'em' }, '🎉'),
+      h('h1', {}, 'Lesson complete'), h('div', { class:'mute' }, lesson.title),
+      h('div', { class:'tiles' },
+        h('div', { class:'tile' }, h('b', {}, '+' + gained), 'XP'),
+        h('div', { class:'tile' }, h('b', {}, perfect + '/' + steps.filter(s => s.t !== 'read').length), 'first try')),
+      h('div', { class:'chip' }, '🔥 ' + streakNow() + '-day streak')),
+      h('div', { class:'foot' }, h('button', { class:'btn', style:`--c:${color}`, onclick: () => courseView(c) }, 'Continue')));
+  }
+
+  function show() {
+    const st = steps[i];
+    const bar = h('div', { class:'bar', style:`--c:${color}` }, h('i', { style:`width:${100 * i / steps.length}%` }));
+    const top = h('div', { class:'top' }, h('button', { class:'x', onclick: () => courseView(c), 'aria-label':'Close lesson' }, '✕'), bar);
+    const stage = h('div', { class:'stage' });
+    const foot = h('div', { class:'foot' });
+    const advance = () => { i++; i >= steps.length ? finish() : show(); };
+    const root = h('div', { style:`--c:${color};display:flex;flex-direction:column;flex:1` }, top, stage, foot);
+    mount(root);
+
+    if (st.t === 'read') {
+      stage.append(h('h2', {}, st.title), h('div', { class:'body', html: st.body }));
+      if (st.widget) { const box = h('div', { class:'widget' }); WIDGETS[st.widget.name](box, st.widget); stage.append(box); }
+      foot.append(h('button', { class:'btn', onclick: advance }, 'Continue'));
+      return;
+    }
+
+    let tries = 0, getVal = () => null, lock = () => {};
+    stage.append(h('div', { class:'q' }, st.q));
+    const check = h('button', { class:'btn', disabled:'disabled' }, 'Check');
+    foot.append(check);
+
+    if (st.t === 'choice') {
+      const order = st.opts.map((_, k) => k).sort(() => Math.random() - .5);
+      let sel = null; const btns = {};
+      order.forEach(k => {
+        const b = h('button', { class:'opt', onclick: () => { if (b.dataset.locked) return; sel = k; Object.values(btns).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); check.disabled = false; } }, st.opts[k]);
+        btns[k] = b; stage.append(b);
+      });
+      getVal = () => sel;
+      st._mark = (ok) => { if (sel != null) { btns[sel].classList.remove('sel'); btns[sel].classList.add(ok ? 'ok' : 'no'); if (!ok) setTimeout(() => btns[sel] && btns[sel].classList.remove('no'), 900); } if (ok) Object.values(btns).forEach(x => x.dataset.locked = 1); };
+    } else {
+      const inp = h('input', { class:'ans', type:'text', inputmode: st.t === 'num' ? 'decimal' : 'text', autocomplete:'off', autocapitalize:'off', spellcheck:'false', placeholder: st.t === 'num' ? 'Type a number' : 'Type your answer' });
+      inp.addEventListener('input', () => { check.disabled = !inp.value.trim(); });
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !check.disabled) check.click(); });
+      stage.append(inp); setTimeout(() => inp.focus({ preventScroll:true }), 50);
+      getVal = () => inp.value;
+      lock = () => { inp.readOnly = true; };
+      st._mark = () => {};
+    }
+
+    const judge = v => {
+      if (st.t === 'choice') return v === st.a;
+      if (st.t === 'num') {
+        let s = String(v).replace(/[%\s,]/g, ''), x;
+        if (s.includes('/')) { const [p, q] = s.split('/'); x = parseFloat(p) / parseFloat(q); } else x = parseFloat(s);
+        return isFinite(x) && Math.abs(x - st.a) <= (st.tol || 1e-9);
+      }
+      const n = String(v).toLowerCase().replace(/\s+/g, '');
+      return st.a.some(a => a.toLowerCase().replace(/\s+/g, '') === n);
+    };
+    const answerText = () => st.t === 'choice' ? st.opts[st.a] : st.t === 'num' ? String(st.a) : st.a[0];
+
+    check.onclick = () => {
+      const ok = judge(getVal());
+      tries++; st._mark(ok);
+      const fb = h('div', { class:'fb ' + (ok ? 'ok' : 'no') });
+      foot.replaceChildren(fb);
+      if (ok) {
+        const first = tries === 1; if (first) perfect++; gained += first ? 10 : 5; lock();
+        fb.append(h('b', {}, first ? 'Nice, first try!' : 'Got it'), h('span', { html: st.why || '' }));
+        foot.append(h('button', { class:'btn', style:'--c:var(--good)', onclick: advance }, 'Continue'));
+      } else if (tries >= 2) {
+        lock();
+        fb.append(h('b', {}, 'The answer is ' + answerText()), h('span', { html: st.why || '' }));
+        foot.append(h('button', { class:'btn', onclick: advance }, 'Continue'));
+      } else {
+        fb.append(h('b', {}, 'Not quite'), h('span', {}, st.hint || 'Have another look.'));
+        foot.append(h('button', { class:'btn ghost', onclick: () => { foot.replaceChildren(check); check.disabled = st.t === 'choice'; if (st.t === 'choice') { /* reselect */ } } }, 'Try again'));
+      }
+    };
+  }
+  show();
+}
+
+home();
+</script>
+</body>
+</html>
